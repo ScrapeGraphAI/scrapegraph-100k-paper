@@ -36,8 +36,9 @@
 % [Agent] Notes end their own paragraph so they always get 24/32 leading instead of whatever size surrounds them.
 \newcommand{\note}[1]{{\fontsize{24}{32}\selectfont\color{muted}#1\par}}
 \newcommand{\stagehead}{\fontsize{32}{38}\selectfont\bfseries}
+% [Agent] The rule sits on a 28/32 line, the same as the FINDING kickers, so section heads line up across the gutters.
 \newcommand{\head}[1]{%
-  {\color{accent}\rule{36mm}{3.2mm}}\par\vspace{7mm}%
+  {\fontsize{28}{32}\selectfont\color{accent}\rule{36mm}{3.2mm}\par}\vspace{5mm}%
   {\fontsize{48}{56}\selectfont\bfseries\color{ink}#1\par}\vspace{10mm}}
 % [Agent] Findings and the case study get a kicker instead of the accent bar, so the results read as a sequence and stand above the reference sections.
 \newcommand{\kicked}[2]{{\fontsize{28}{32}\selectfont\bfseries\color{accent}#1\par}\vspace{5mm}{\fontsize{48}{56}\selectfont\bfseries\color{ink}#2\par}\vspace{10mm}}
@@ -47,6 +48,7 @@
 \newcommand{\ipoint}[2]{\makebox[13mm][l]{\color{accent}#1}\parbox[t]{\colw-13mm}{\raggedright #2}\par\vspace{5mm}}
 \newcommand{\point}[1]{\ipoint{\textbullet}{#1}}
 \newcommand{\hit}[1]{\colorbox{accent}{\color{white}#1}}
+\newcommand{\keybox}[1]{{\setlength{\fboxrule}{1.5pt}\setlength{\fboxsep}{1pt}\fcolorbox{accent}{ink}{#1}}}
 
 % [Agent] Callout: tinted box with a left accent bar for the one sentence a passer-by should leave with.
 \newcommand{\callout}[2][accent]{%
@@ -73,7 +75,7 @@
     yticklabel={\pgfmathparse{\tick*100}\pgfmathprintnumber[fixed,precision=0]{\pgfmathresult}\%},
     nodes near coords={\pgfmathprintnumber[fixed,precision=0]{\pgfplotspointmeta}},
     point meta={\thisrow{rate}*100},
-    every node near coord/.append style={font=\fontsize{26}{30}\selectfont\bfseries, color=ink, fill=white, inner sep=1.5mm},
+    every node near coord/.append style={font=\fontsize{26}{30}\selectfont\bfseries, color=white, anchor=north, inner sep=2mm},
   },
   dec/.style={yticklabel={\pgfmathprintnumber[fixed,fixed zerofill,precision=2]{\tick}}},
 }
@@ -104,8 +106,8 @@
   \fill[soft] (0,0) rectangle (1400mm,-76mm);
   \fill[accent] (\side,-12mm) rectangle ([xshift=4.5mm]\side,-64mm);
   \node[anchor=west, inner sep=0, align=left] at ([xshift=16mm]\side,-38mm) {%
-    {\fontsize{58}{68}\selectfont\bfseries\color{ink}93,695 real LLM web-extraction calls: page (as Markdown), prompt, JSON schema, answer.}\\[4mm]
-    {\fontsize{38}{46}\selectfont\color{ink}Schema-valid is not correct: on 100 hand-checked rows we fixed \textbf{\color{accent}32\%} of GPT-5-nano's values, and key F1 drops on big schemas for GPT-5.6, Claude and our 1.7B.}};
+    {\fontsize{58}{68}\selectfont\bfseries\color{ink}Schema-valid is not correct: we fixed \textcolor{accent}{32\%} of the values in 100 schema-valid GPT-5-nano labels.}\\[4mm]
+    {\fontsize{38}{46}\selectfont\color{ink}93,695 real LLM web-extraction calls (page as Markdown, prompt, JSON schema, answer). On big schemas, GPT-5.6, Claude and our 1.7B match fewer fields.}};
 \end{tikzpicture}
 
 \vspace{12mm}
@@ -128,9 +130,9 @@ If you use an LLM to pull JSON out of web pages, public test sets either use a f
   \node[lab] (l1) at (0,0) {PAGE (Markdown, truncated)};
   \node[box] (b1) at ([yshift=-5mm]l1.south west) {[Skip to main content](/chapters/edit/\\10.4324/9780203881514-11/...)\\... \hit{Multicultural education in the}\\\hit{United Kingdom} ...};
   \node[lab] (l2) at ([yshift=-8mm]b1.south west) {JSON SCHEMA (abridged)};
-  \node[box] (b2) at ([yshift=-5mm]l2.south west) {\{"chapters": [\{"title", "prefix",\\\ \ "category"\}], "certainty\_percentage"\}};
+  \node[box] (b2) at ([yshift=-5mm]l2.south west) {\{"chapters": [\{\keybox{"title"}, "prefix",\\\ \ "category"\}], "certainty\_percentage"\}};
   \node[lab] (l3) at ([yshift=-8mm]b2.south west) {LLM RESPONSE};
-  \node[box] (b3) at ([yshift=-5mm]l3.south west) {\{"certainty\_percentage": 100,\\\ "chapters": [\{"title":\\\ \ \hit{"Multicultural education in the}\\\ \ \hit{United Kingdom"}, "prefix": "Chapter",\\\ \ "category": "content"\}]\}};
+  \node[box] (b3) at ([yshift=-5mm]l3.south west) {\{"certainty\_percentage": 100,\\\ "chapters": [\{\keybox{"title"}:\\\ \ \hit{"Multicultural education in the}\\\ \ \hit{United Kingdom"}, "prefix": "Chapter",\\\ \ "category": "content"\}]\}};
 \end{tikzpicture}
 
 \vspace{7mm}
@@ -139,8 +141,8 @@ If you use an LLM to pull JSON out of web pages, public test sets either use a f
 \gap
 \head{Know before you use it}
 {\fontsize{24}{32}\selectfont
-\point{Responses come from users' own models (87\% GPT-4o-mini) and were \textbf{not} checked by humans. 96.5\% pass their schema, which says nothing about the values.}
-\point{One book template covers $\ge$50\% of rows: it puts the title in the schema, so each book gets a new hash. Content is 89\% English.}
+\ipoint{\faRobot}{Responses come from users' own models and were \textbf{not} checked by humans.}
+\ipoint{\faClone[regular]}{One book template covers $\ge$50\% of rows: it puts the title in the schema, so each book gets a new hash. Content is 89\% English.}
 \ipoint{\faBalanceScale}{Apache 2.0 covers the released fields; page copyright stays with publishers.}
 \ipoint{\faUserShield}{Telemetry was on by default (opt-out). 43\% of rows contain person names; $\ge$52 match credential formats.}
 \ipoint{\faEnvelope[regular]}{Takedown: support@scrapegraphai.com}
@@ -176,67 +178,69 @@ If you use an LLM to pull JSON out of web pages, public test sets either use a f
 \toprule
 \textbf{Dataset} & \textbf{Size} & \textbf{Input $\rightarrow$ output} & \textbf{Real LLM calls}\\
 \midrule
-WebMainBench & 7,887 & HTML $\rightarrow$ Markdown & {\color{g2}\faTimes}\\
+WebMainBench & 7.9k & HTML $\rightarrow$ Markdown & {\color{g2}\faTimes}\\
 SWDE & 124k & HTML $\rightarrow$ key-value & {\color{g2}\faTimes}\\
 OpenCeres & 2M & HTML $\rightarrow$ triples & {\color{g2}\faTimes}\\
 CrossNER & $\sim$2.5k & Text $\rightarrow$ entities & {\color{g2}\faTimes}\\
-JSONSchemaBench & 10K & JSON $\rightarrow$ JSON & {\color{g2}\faTimes}\\
+JSONSchemaBench & 10k & JSON $\rightarrow$ JSON & {\color{g2}\faTimes}\\
 \midrule
-\textbf{\color{accent}Ours} & \textbf{\color{accent}93k} & \textbf{\color{accent}Markdown $\rightarrow$ JSON} & {\color{accent}\faCheck}\\
+\textbf{\color{accent}Ours} & \textbf{\color{accent}93.7k} & \textbf{\color{accent}Markdown $\rightarrow$ JSON} & {\color{accent}\faCheck}\\
 \bottomrule
 \end{tabular*}\par}
 
 \gap
-\subhead{What it's for}
+\head{Use it}
 {\fontsize{24}{32}\selectfont
 \point{Score your extractor's values against 100 hand-checked rows}
 \point{Report accuracy by schema size, not one average}
 \point{Study the 3.5\% schema-invalid rows (truncations, refusals, CAPTCHA pages)}
-\point{Train a model to write a schema from a page}
 \par}
 
-\gap
-\subhead{Get it}
+\vspace{4mm}
 \begin{tikzpicture}
   \node[fill=ink, rounded corners=4mm, text width=\colw-20mm, inner sep=10mm, align=left, font=\fontsize{24}{34}\selectfont\ttfamily, text=lav] {%
     \textcolor{g1}{from} datasets \textcolor{g1}{import} load\_dataset\\
     load\_dataset(\textcolor{white}{"scrapegraphai/scrapegraphai-100k"})\\
-    load\_dataset(\textcolor{white}{"scrapegraphai/scrapegraph-}\\
-    \ \ \textcolor{white}{100k-finetuning"}, revision=\textcolor{white}{"v1.1"})};
+    load\_dataset(\\
+    \ \ \textcolor{white}{"scrapegraphai/scrapegraph-100k-finetuning"},\\
+    \ \ revision=\textcolor{white}{"v1.1"})};
 \end{tikzpicture}
 
 \vspace{6mm}
-\note{Fine-tuning set: 25,244 / 2,808 train/test + 100-row human\_eval. Model: \texttt{sgai-qwen3-1.7b}.}
+\note{Fine-tuning set: 25,244 / 2,808 train/test (2,761 and 2,714 after context filters in our runs) + 100-row human\_eval. Model: \texttt{scrapegraphai/sgai-qwen3-1.7b}.}
 \end{minipage}%
 \hspace{\gut}%
 % ---------------- column 3 ----------------
 \begin{minipage}[t][616mm][t]{\colw}\raggedright
-\kicked{FINDING 1}{Outside one template, 84\% valid}
+\kicked{FINDING 1}{Outside depth 5, 84\% valid}
 \body
 Logged user responses (87\% GPT-4o-mini) that pass their schema, by depth.
 
 \vspace{6mm}
 % [Agent] Row counts under the ticks come from the n column of data/validity_depth.dat (dataset tag v1.0). Depths 2 and 9 have under 100 rows, so they are drawn faded; a 36-row bar should not look as solid as an 80k-row one.
 \begin{tikzpicture}
-  \begin{axis}[poster, pct, width=\colw-34mm, height=96mm, ybar, bar width=20mm,
+  \begin{axis}[poster, pct, width=\colw-34mm, height=86mm, ybar, bar width=20mm,
       xtick={2,...,9}, enlarge x limits=0.08,
       xticklabel style={align=center},
       xticklabels={{2\\[-1mm]7}, {3\\[-1mm]7.2k}, {4\\[-1mm]1.6k}, {5\\[-1mm]79.6k},
                    {6\\[-1mm]1.8k}, {7\\[-1mm]2.3k}, {8\\[-1mm]1.0k}, {9\\[-1mm]36}},
-      xlabel={Schema depth (rows; faded = under 100)}]
+      xlabel style={align=center}, xlabel={Schema depth\\[-1mm]second line: rows (faded = under 100)}]
     \addplot[fill=accent, draw=none, bar shift=0pt,
       restrict expr to domain={(\thisrow{bin}>2)*(\thisrow{bin}<9)*(\thisrow{bin}!=5)}{1:1}] table[x=bin, y=rate] {data/validity_depth.dat};
-    \addplot[fill=g3, draw=none, bar shift=0pt,
+    \addplot[fill=ink, draw=none, bar shift=0pt,
       restrict expr to domain={\thisrow{bin}}{5:5}] table[x=bin, y=rate] {data/validity_depth.dat};
-    \addplot[fill=g1, draw=g2, line width=1.5pt, bar shift=0pt,
+    \addplot[fill=g1, draw=g2, line width=1.5pt, bar shift=0pt, every node near coord/.append style={text=ink},
       restrict expr to domain={(\thisrow{bin}==2)+(\thisrow{bin}==9)}{1:1}] table[x=bin, y=rate] {data/validity_depth.dat};
-    \draw[dashed, line width=3pt, coral] (axis cs:1.4,0.9648) -- (axis cs:9.6,0.9648);
-    \node[anchor=south east, font=\fontsize{24}{28}\selectfont\bfseries, text=coral, inner sep=1.5mm] at (axis cs:9.6,0.9648) {mean 96.5\%};
+    % [Agent] 0.839 = valid rows outside depth 5 / rows outside depth 5, from validity_depth.dat (11,817 / 14,080).
+    \draw[dotted, line width=2pt, g2] (axis cs:1.4,0.9648) -- (axis cs:9.6,0.9648);
+    \node[anchor=south west, font=\fontsize{24}{28}\selectfont, text=muted, inner sep=1.5mm] at (axis cs:1.4,0.9648) {all rows 96.5\%};
+    \draw[dashed, line width=3pt, coral] (axis cs:1.4,0.839) -- (axis cs:9.6,0.839);
+    \node[anchor=south east, font=\fontsize{24}{28}\selectfont\bfseries, text=coral, inner sep=1.5mm] at (axis cs:9.6,0.839) {outside depth 5: 84\%};
   \end{axis}
 \end{tikzpicture}
 
 \vspace{6mm}
-\callout{Depth 5 holds \textbf{85\%} of rows, mostly one book-contents template: \textbf{98.7\%} valid. Everything else: \textbf{84\%}. Depth 8: \textbf{62\%} (1,047 rows).}
+\callout{Depth 5 holds \textbf{85\%} of rows, incl. the book-contents template ($\ge$50\%): \textbf{98.7\%} valid. All other depths: \textbf{84\%}. Depth 8: \textbf{62\%} (1,047 rows).}
 
 \gap
 \kicked{FINDING 2}{All 3 models drop on big schemas}
@@ -245,8 +249,8 @@ Key F1 (field names matching the reference, values ignored) vs GPT-5-nano refere
 
 \vspace{6mm}
 \begin{tikzpicture}
-  \begin{axis}[poster, width=\colw-37mm, height=92mm, ymin=0.6, ymax=1.0,
-      xlabel={Complexity score, tracks key count (rows)},
+  \begin{axis}[poster, width=\colw-37mm, height=82mm, ymin=0.6, ymax=1.0,
+      xlabel style={align=center}, xlabel={Schema complexity score (tracks key count)\\[-1mm]second line: rows},
       ytick={0.6,0.7,0.8,0.9,1.0}, set layers,
       yticklabel={\pgfmathprintnumber[fixed,fixed zerofill,precision=1]{\tick}},
       ylabel={Key F1},
@@ -257,7 +261,7 @@ Key F1 (field names matching the reference, values ignored) vs GPT-5-nano refere
       enlarge x limits=0.06,
       legend cell align=left,
       legend style={at={(0.02,0.03)}, anchor=south west, draw=none, fill=white, fill opacity=0.9, text opacity=1,
-        font=\fontsize{24}{28}\selectfont, row sep=1mm},
+        font=\fontsize{24}{28}\selectfont, row sep=1mm, /tikz/every odd column/.append style={column sep=2.5mm}},
       every axis plot/.append style={line width=4pt, mark size=7pt}]
     \begin{pgfonlayer}{axis background}
       \fill[soft] ([xshift=-14mm]axis cs:1k+,0.6) rectangle ([xshift=14mm]axis cs:1k+,1.0);
@@ -270,58 +274,70 @@ Key F1 (field names matching the reference, values ignored) vs GPT-5-nano refere
 \end{tikzpicture}
 
 \vspace{6mm}
-\callout{Schema mode doesn't save you: on the 32 largest schemas GPT-5.6 falls to \textbf{0.65} key F1; Claude's API rejected \textbf{29}.}
+\callout{On the 32 largest schemas, Claude's API rejected \textbf{29} outright; GPT-5.6 (strict=false) took them and scored \textbf{0.65} key F1.}
 
 \vspace{5mm}
-\note{GPT-5.6, Claude: json\_schema (strict=false), plain-JSON retry if rejected or rate-limited (Claude: 1,704 of 2,760). Ours: unconstrained. Shaded: 32 rows.}
+\note{GPT-5.6, Claude: json\_schema (strict=false), plain-JSON retry if rejected or rate-limited (Claude: 1,704 of 2,760). Ours: unconstrained. Shaded: 32 rows; Claude's are mostly plain-JSON retries.}
 \end{minipage}%
 \hspace{\gut}%
 % ---------------- column 4 ----------------
 \begin{minipage}[t][616mm][t]{\colw}\raggedright
 \kicked{FINDING 3}{Valid is not correct}
 \body
-100 leak-free test rows, every value checked against the page by three authors.
+100 test rows unseen in training, every value checked by three authors. All scores vs this gold.
 
 \vspace{6mm}
-% [Agent] Dot plot of the paper's human_eval table: the gap between the structural scores (ring, square) and value similarity (dot, with the paper's 95% CI) is the finding.
+% [Agent] Dumbbell of the paper's human_eval table: each line spans schema validity (ring) to value similarity (dot); its length is the finding. Whiskers are the paper's asymmetric 95% CIs.
 \begin{tikzpicture}
-  \begin{axis}[poster, width=\colw-100mm, height=88mm, xmin=0.3, xmax=1.02, ymin=0.5, ymax=4.5,
-      ymajorgrids=false, xmajorgrids, axis lines*=left,
+  \begin{axis}[poster, width=\colw-100mm, height=76mm, xmin=0.3, xmax=1.04, ymin=0.5, ymax=4.5,
+      ymajorgrids=false, xmajorgrids, axis lines*=left, set layers,
       xtick={0.4,0.6,0.8,1.0}, xticklabel={\pgfmathprintnumber[fixed,fixed zerofill,precision=1]{\tick}},
-      ytick={1,2,3,4}, yticklabels={Ours (1.7B student), Claude Sonnet 4.6, GPT-5.6, GPT-5-nano (teacher)},
+      xlabel={Score vs human gold (0--1)},
+      ytick={1,2,3,4}, yticklabels={Ours (1.7B student), Claude Sonnet 4.6\textsuperscript{\dag}, GPT-5.6, GPT-5-nano (teacher)*},
       yticklabel style={font=\fontsize{24}{28}\selectfont, color=ink},
-      legend columns=3, legend style={at={(0.5,1.03)}, anchor=south, draw=none,
-        font=\fontsize{24}{28}\selectfont, /tikz/every even column/.append style={column sep=5mm}}]
-    \addplot[only marks, mark=o, mark size=9pt, line width=2.5pt, ink] coordinates {(0.90,1) (0.98,2) (1.00,3) (1.00,4)};
-    \addplot[only marks, mark=square*, mark size=7pt, g2] coordinates {(0.887,1) (0.940,2) (0.986,3) (0.963,4)};
+      legend columns=2, legend style={at={(0.5,1.03)}, anchor=south, draw=none,
+        font=\fontsize{24}{28}\selectfont, /tikz/every odd column/.append style={column sep=2.5mm},
+        /tikz/every even column/.append style={column sep=8mm}}]
+    \begin{pgfonlayer}{axis background}
+      \draw[g1, line width=5pt] (axis cs:0.452,1) -- (axis cs:0.90,1);
+      \draw[g1, line width=5pt] (axis cs:0.499,2) -- (axis cs:0.98,2);
+      \draw[g1, line width=5pt] (axis cs:0.595,3) -- (axis cs:1.00,3);
+      \draw[g1, line width=5pt] (axis cs:0.640,4) -- (axis cs:1.00,4);
+    \end{pgfonlayer}
+    \addplot[only marks, mark=o, mark size=9pt, line width=2.5pt, ink, fill=white] coordinates {(0.90,1) (0.98,2) (1.00,3) (1.00,4)};
     \addplot[only marks, mark=*, mark size=9pt, accent,
       error bars/.cd, x dir=both, x explicit, error bar style={line width=3pt, accent}, error mark options={rotate=90, mark size=5pt, line width=3pt, accent}]
-      coordinates {(0.452,1) +- (0.070,0) (0.499,2) +- (0.067,0) (0.595,3) +- (0.067,0) (0.640,4) +- (0.068,0)};
-    \legend{Schema-valid, Key F1, Value sim.}
+      coordinates {(0.452,1) += (0.073,0) -= (0.070,0) (0.499,2) += (0.069,0) -= (0.066,0) (0.595,3) += (0.068,0) -= (0.066,0) (0.640,4) += (0.070,0) -= (0.067,0)};
+    \node[anchor=south, font=\fontsize{24}{28}\selectfont\bfseries, text=accent, inner sep=4mm] at (axis cs:0.640,4) {0.64};
+    \node[anchor=south, font=\fontsize{24}{28}\selectfont\bfseries, text=ink, inner sep=4mm] at (axis cs:1.00,4) {1.00};
+    \legend{Schema-valid, Value sim. (95\% CI)}
   \end{axis}
 \end{tikzpicture}
 
 \vspace{6mm}
-\callout{The teacher's outputs were all schema-valid, yet annotators changed \textbf{32\%} of its values (272 of 858).}
+\callout{Teacher labels were kept only if schema-valid, yet annotators changed \textbf{32\%} of their values (272 of 858).}
 
 \vspace{5mm}
-\note{Value sim. = per-field similarity to human gold (exact for numbers, BLEU for strings), not \% correct. Gold starts from teacher drafts, so it favours the teacher.}
+\note{Value sim. = per-field similarity to gold (exact for numbers, BLEU for strings), not \% correct. Gold starts from teacher drafts, so it favours the teacher. *Valid by construction. \textsuperscript{\dag}55 of 100 calls were plain-JSON retries.}
 
 \gap
 \kicked{CASE STUDY}{A 1.7B student tracks its teacher}
 \body
-Qwen3-1.7B fine-tuned (QLoRA) on 25k rows re-labelled by GPT-5-nano. Key F1 = agreement with the teacher (2,714 test rows).
+Qwen3-1.7B fine-tuned (QLoRA) on 25k rows re-labelled by GPT-5-nano. Key F1 = agreement with the teacher (teacher = 1.0; 2,714 test rows).
 
 \vspace{6mm}
 \begin{tikzpicture}
-  \begin{axis}[poster, dec, width=\colw-42mm, height=92mm, ybar, bar width=24mm, ymax=1.15,
+  \begin{axis}[poster, dec, width=\colw-42mm, height=80mm, ybar, bar width=30mm, ymax=1.15,
       ytick={0,0.25,0.5,0.75,1}, ylabel={Score (0--1)},
       symbolic x coords={Schema-valid,Key F1}, xtick=data, enlarge x limits=0.42,
       legend cell align=left, legend style={at={(0.5,1.02)}, anchor=south, legend columns=2, draw=none,
-        font=\fontsize{24}{28}\selectfont, /tikz/every even column/.append style={column sep=6mm}},
+        font=\fontsize{24}{28}\selectfont, /tikz/every odd column/.append style={column sep=2.5mm},
+        /tikz/every even column/.append style={column sep=8mm}},
       legend image code/.code={\fill[#1] (0mm,-3mm) rectangle (8mm,5mm);}]
-    \addplot[fill=g1, draw=g2, line width=1.5pt] coordinates {(Schema-valid,0.7954) (Key F1,0.7343)};
-    \addplot[fill=g2, draw=none] coordinates {(Schema-valid,0.8301) (Key F1,0.7995)};
+    \addplot[fill=g1, draw=g2, line width=1.5pt,
+      nodes near coords={\pgfmathprintnumber[fixed,fixed zerofill,precision=2]{\pgfplotspointmeta}},
+      every node near coord/.append style={font=\fontsize{24}{28}\selectfont, color=muted}]
+      coordinates {(Schema-valid,0.7954) (Key F1,0.7343)};
     \addplot[fill=ink, draw=none,
       nodes near coords={\pgfmathprintnumber[fixed,fixed zerofill,precision=2]{\pgfplotspointmeta}},
       every node near coord/.append style={font=\fontsize{24}{28}\selectfont\bfseries, color=ink}]
@@ -330,12 +346,12 @@ Qwen3-1.7B fine-tuned (QLoRA) on 25k rows re-labelled by GPT-5-nano. Key F1 = ag
       nodes near coords={\pgfmathprintnumber[fixed,fixed zerofill,precision=2]{\pgfplotspointmeta}},
       every node near coord/.append style={font=\fontsize{24}{28}\selectfont\bfseries, color=accent}]
       coordinates {(Schema-valid,0.9167) (Key F1,0.8866)};
-    \legend{Qwen3 1.7B, Qwen3 4B, Qwen3-30B-A3B (3.3B active), Ours 1.7B}
+    \legend{Qwen3 1.7B (base), Qwen3-30B-A3B (3.3B active), Ours 1.7B}
   \end{axis}
 \end{tikzpicture}
 
 \vspace{6mm}
-\callout{Invented keys per row: 2.64 (base 1.7B) $\rightarrow$ \textbf{0.33} (ours); 30B-A3B 0.57. Missing keys: ours 1.02 vs 0.82.}
+\callout{Invented keys per row: 2.64 (base 1.7B) $\rightarrow$ \textbf{0.33} (ours); 30B-A3B 0.57. Missing keys: ours 1.02 vs 30B-A3B 0.82.}
 
 \vspace{5mm}
 {\body\color{ink}Test rows overlap training, only ours saw the teacher, one seed: read these as upper bounds.\par}
