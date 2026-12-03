@@ -24,6 +24,7 @@
 \definecolor{soft}{HTML}{E9E3FA}
 \definecolor{line}{HTML}{DDD7EE}
 \definecolor{coral}{HTML}{D93F47}
+\definecolor{coralhi}{HTML}{FF7B82}
 \definecolor{g1}{HTML}{CBC7D6}
 \definecolor{g2}{HTML}{9C97AB}
 \definecolor{g3}{HTML}{5E596E}
@@ -106,7 +107,7 @@
   \fill[soft] (0,0) rectangle (1400mm,-76mm);
   \fill[accent] (\side,-12mm) rectangle ([xshift=4.5mm]\side,-64mm);
   \node[anchor=west, inner sep=0, align=left] at ([xshift=16mm]\side,-38mm) {%
-    {\fontsize{58}{68}\selectfont\bfseries\color{ink}Schema-valid is not correct: we fixed \textcolor{accent}{32\%} of the values in 100 schema-valid GPT-5-nano labels.}\\[4mm]
+    {\fontsize{58}{68}\selectfont\bfseries\color{ink}Schema-valid is not correct: we fixed \textcolor{accent}{32\%} of the values in 100 schema-valid GPT-5-nano labels.}\\[8mm]
     {\fontsize{38}{46}\selectfont\color{ink}93,695 real LLM web-extraction calls (page as Markdown, prompt, JSON schema, answer). On big schemas, GPT-5.6, Claude and our 1.7B agree less with GPT-5-nano's keys.}};
 \end{tikzpicture}
 
@@ -128,9 +129,9 @@ If you use an LLM to pull JSON out of web pages, public test sets either use a f
     box/.style={fill=ink, rounded corners=3mm, text width=\colw-16mm, inner sep=8mm, align=left,
                 anchor=north west, font=\fontsize{24}{34}\selectfont\ttfamily, text=lav}]
   \node[lab] (l1) at (0,0) {PAGE (Markdown, truncated)};
-  \node[box] (b1) at ([yshift=-5mm]l1.south west) {[Skip to main content](/chapters/edit/\\10.4324/9780203881514-11/...)\\... \hit{Multicultural education in the}\\\hit{United Kingdom} ...};
+  \node[box] (b1) at ([yshift=-5mm]l1.south west) {[Skip to main content](/chapters/edit/\\10.4324/9780203881514-11/\\\hit{multicultural-education-united-kingdom}\\-sally-tomlinson\#main-content) ...};
   \node[lab] (l2) at ([yshift=-8mm]b1.south west) {JSON SCHEMA (abridged; the book template, $\ge$50\% of rows)};
-  \node[box] (b2) at ([yshift=-5mm]l2.south west) {\{"chapters": [\{\keybox{"title"}, "prefix", "category"\}],\\\ "certainty\_percentage": \{"description":\\\ \ \textcolor{coral}{"...the book named The Routledge}\\\ \ \ \textcolor{coral}{international companion ..."}\}\}};
+  \node[box] (b2) at ([yshift=-5mm]l2.south west) {\{"chapters": [\{\keybox{"title"}, "prefix", "category"\}],\\\ "certainty\_percentage": \{"description":\\\ \ \textcolor{coralhi}{"...the book named The Routledge}\\\ \ \ \textcolor{coralhi}{international companion ..."}\}\}};
   \node[lab] (l3) at ([yshift=-8mm]b2.south west) {LLM RESPONSE};
   \node[box] (b3) at ([yshift=-5mm]l3.south west) {\{"certainty\_percentage": 100,\\\ "chapters": [\{\keybox{"title"}:\\\ \ \hit{"Multicultural education in the}\\\ \ \hit{United Kingdom"}, "prefix": "Chapter",\\\ \ "category": "content"\}]\}};
 \end{tikzpicture}
@@ -141,9 +142,9 @@ If you use an LLM to pull JSON out of web pages, public test sets either use a f
 \gap
 \head{Know before you use it}
 {\fontsize{24}{32}\selectfont
-\ipoint{\faRobot}{Responses come from users' own models and were \textbf{not} checked by humans.}
+\ipoint{\faRobot}{Responses come from users' own models, \textbf{not} checked by humans.}
 \ipoint{\faClone[regular]}{One book template covers $\ge$50\% of rows: it puts the title in the schema, so each book gets a new hash. Content is 89\% English.}
-\ipoint{\faBalanceScale}{Apache 2.0 covers the released fields; page copyright stays with publishers.}
+\ipoint{\faBalanceScale}{Apache 2.0 covers released fields; page copyright stays with publishers.}
 \ipoint{\faUserShield}{Telemetry was on by default (opt-out). 43\% of rows contain person names; $\ge$52 match credential formats.}
 \ipoint{\faEnvelope[regular]}{Takedown: support@scrapegraphai.com}
 \par}
@@ -157,7 +158,7 @@ If you use an LLM to pull JSON out of web pages, public test sets either use a f
     arr/.style={-{Latex[length=6mm,width=7mm]}, line width=2.6pt, g2}]
   \node[stage, fill=soft, text width=\colw-14mm, anchor=north] (a) at (0.5\colw,0) {%
     {\stagehead\color{ink}$\sim$9M telemetry events}\\[2mm]
-    {\color{muted}ScrapeGraphAI library, Q2--Q3 2025, tests to production}};
+    {\color{muted}PostHog telemetry from the ScrapeGraphAI library, Q2--Q3 2025}};
   \node[stage, fill=soft, text width=\colw-54mm, below=7mm of a] (b) {%
     {\stagehead\color{ink}One record per call}\\[2mm]
     {\color{muted}response checked against its schema (jsonschema-rs)}};
@@ -193,7 +194,7 @@ JSONSchemaBench & 10k & JSON $\rightarrow$ JSON & {\color{g2}\faTimes}\\
 {\fontsize{24}{32}\selectfont
 \point{Score your extractor's values against 100 hand-checked rows}
 \point{Report accuracy by schema size, not one average}
-\point{Study the 3.5\% schema-invalid rows (truncations, refusals, CAPTCHA pages)}
+\point{Study the 3.5\% schema-invalid rows (truncations, refusals, CAPTCHAs)}
 \par}
 
 \vspace{4mm}
@@ -207,7 +208,7 @@ JSONSchemaBench & 10k & JSON $\rightarrow$ JSON & {\color{g2}\faTimes}\\
 \end{tikzpicture}
 
 \vspace{6mm}
-\note{Fine-tuning set: 25,244 / 2,808 train/test (2,761 and 2,714 after context filters in our runs) + 100-row human\_eval. Model: \texttt{scrapegraphai/sgai-qwen3-1.7b}.}
+\note{Fine-tuning set: 28k rows re-answered by GPT-5-nano, schema-valid only; 25,244 / 2,808 train/test (2,761 and 2,714 after context filters) + 100-row human\_eval. Model: \texttt{scrapegraphai/sgai-qwen3-1.7b}.}
 \end{minipage}%
 \hspace{\gut}%
 % ---------------- column 3 ----------------
@@ -248,7 +249,7 @@ Logged user responses (87\% GPT-4o-mini) that pass their schema, by depth.
 \gap
 \kicked{FINDING 2}{All 3 models drop on big schemas}
 \body
-Key F1 (field names only) vs GPT-5-nano references, whose keys score 0.96 vs human gold; 2,761 test rows.
+Key F1 (field names only) vs GPT-5-nano references (keys 0.96 vs human gold on the 100 checked rows); 2,761 test rows.
 
 \vspace{6mm}
 \begin{tikzpicture}
@@ -263,11 +264,11 @@ Key F1 (field names only) vs GPT-5-nano references, whose keys score 0.96 vs hum
                    {200--500\\[-1mm]347}, {500--1k\\[-1mm]92}, {1k+\\[-1mm]32}},
       enlarge x limits=0.06,
       legend cell align=left,
-      legend style={at={(0.02,0.03)}, anchor=south west, draw=none, fill=white, fill opacity=0.9, text opacity=1,
+      legend style={at={(0.02,0.03)}, anchor=south west, draw=none, fill=white,
         font=\fontsize{24}{28}\selectfont, row sep=1mm, /tikz/every odd column/.append style={column sep=2.5mm}},
       every axis plot/.append style={line width=4pt, mark size=7pt}]
     \begin{pgfonlayer}{axis background}
-      \fill[soft] ([xshift=-14mm]axis cs:1k+,0.6) rectangle ([xshift=14mm]axis cs:1k+,1.0);
+      \fill[lav] ([xshift=-14mm]axis cs:1k+,0.6) rectangle ([xshift=14mm]axis cs:1k+,1.0);
     \end{pgfonlayer}
     \addplot[color=ink, mark=*] coordinates {(0-50,0.977) (50-100,0.938) (100-200,0.919) (200-500,0.905) (500-1k,0.861) (1k+,0.650)};
     \addplot[color=g2, mark=square*] coordinates {(0-50,0.970) (50-100,0.927) (100-200,0.904) (200-500,0.865) (500-1k,0.863) (1k+,0.726)};
@@ -277,22 +278,22 @@ Key F1 (field names only) vs GPT-5-nano references, whose keys score 0.96 vs hum
 \end{tikzpicture}
 
 \vspace{6mm}
-\callout{On the 32 largest schemas, Claude's API rejected \textbf{29} outright; GPT-5.6 (strict=false, 3 retries in all) scored \textbf{0.65} key F1.}
+\callout{On the 32 largest schemas, Claude's API rejected \textbf{29}, so its 0.73 there is mostly plain-JSON retries. GPT-5.6 (3 fallbacks in the whole run) scored \textbf{0.65}.}
 
 \vspace{5mm}
-\note{json\_schema mode (strict=false), plain-JSON retry if rejected or rate-limited: 62\% of Claude's calls, over half in every bin. Ours: unconstrained, trained on this teacher; rows overlap training. Shaded: 32 rows.}
+\note{json\_schema mode (strict=false), plain-JSON retry if rejected or rate-limited: 62\% of Claude's calls, over half in every bin. Ours: unconstrained, trained on this teacher; test rows can share pages with training. Shaded: 32 rows.}
 \end{minipage}%
 \hspace{\gut}%
 % ---------------- column 4 ----------------
 \begin{minipage}[t][616mm][t]{\colw}\raggedright
 \kicked{FINDING 3}{Valid is not correct}
 \body
-100 test rows unseen in training, every value checked by three authors. Value sim. is scored against this gold.
+100 test rows sharing no page with training; three authors checked every value (the gold).
 
 \vspace{6mm}
 % [Agent] Dumbbell of the paper's human_eval table: each line spans schema validity (ring) to value similarity (dot); its length is the finding. Whiskers are the paper's asymmetric 95% CIs.
 \begin{tikzpicture}
-  \begin{axis}[poster, width=\colw-100mm, height=76mm, xmin=0.3, xmax=1.04, ymin=0.5, ymax=4.8, clip=false,
+  \begin{axis}[poster, width=\colw-100mm, height=72mm, xmin=0.3, xmax=1.04, ymin=0.5, ymax=4.8, clip=false,
       ymajorgrids=false, xmajorgrids, axis lines*=left, set layers,
       xtick={0.4,0.6,0.8,1.0}, xticklabel={\pgfmathprintnumber[fixed,fixed zerofill,precision=1]{\tick}},
       xlabel={Score (0--1)},
@@ -302,10 +303,10 @@ Key F1 (field names only) vs GPT-5-nano references, whose keys score 0.96 vs hum
         font=\fontsize{24}{28}\selectfont, /tikz/every odd column/.append style={column sep=2.5mm},
         /tikz/every even column/.append style={column sep=8mm}}]
     \begin{pgfonlayer}{axis background}
-      \draw[g1, line width=5pt] (axis cs:0.452,1) -- (axis cs:0.90,1);
-      \draw[g1, line width=5pt] (axis cs:0.499,2) -- (axis cs:0.98,2);
-      \draw[g1, line width=5pt] (axis cs:0.595,3) -- (axis cs:1.00,3);
-      \draw[g1, line width=5pt] (axis cs:0.640,4) -- (axis cs:1.00,4);
+      \draw[g2, line width=5pt] (axis cs:0.452,1) -- (axis cs:0.90,1);
+      \draw[g2, line width=5pt] (axis cs:0.499,2) -- (axis cs:0.98,2);
+      \draw[g2, line width=5pt] (axis cs:0.595,3) -- (axis cs:1.00,3);
+      \draw[g2, line width=5pt] (axis cs:0.640,4) -- (axis cs:1.00,4);
     \end{pgfonlayer}
     \addplot[only marks, mark=o, mark size=9pt, line width=2.5pt, ink, fill=white] coordinates {(0.90,1) (0.98,2) (1.00,3) (1.00,4)};
     \addplot[only marks, mark=*, mark size=9pt, accent,
@@ -326,12 +327,12 @@ Key F1 (field names only) vs GPT-5-nano references, whose keys score 0.96 vs hum
 \gap
 \kicked{CASE STUDY}{1.7B student nears 30B-A3B on key F1}
 \body
-Qwen3-1.7B fine-tuned (QLoRA) on 25k rows re-labelled by GPT-5-nano. Key F1 = agreement with the teacher (teacher = 1.0; 2,714 test rows).
+Qwen3-1.7B, QLoRA on 25k GPT-5-nano labels. Key F1 = agreement with that teacher (= 1.0), 2,714 test rows.
 
 \vspace{6mm}
 \begin{tikzpicture}
-  \begin{axis}[poster, dec, width=\colw-42mm, height=80mm, ybar, bar width=30mm, ymax=1.15,
-      ytick={0,0.25,0.5,0.75,1}, ylabel={Score (0--1)},
+  \begin{axis}[poster, dec, width=\colw-42mm, height=74mm, ybar, bar width=30mm, ymax=1.15,
+      ytick={0,0.25,0.5,0.75}, extra y ticks={1}, extra y tick style={grid=none}, ylabel={Score (0--1)},
       symbolic x coords={Schema-valid,Key F1}, xtick=data, enlarge x limits=0.42,
       legend cell align=left, legend style={at={(0.5,1.02)}, anchor=south, legend columns=3, draw=none,
         font=\fontsize{24}{28}\selectfont, /tikz/every odd column/.append style={column sep=2.5mm},
@@ -357,7 +358,7 @@ Qwen3-1.7B fine-tuned (QLoRA) on 25k rows re-labelled by GPT-5-nano. Key F1 = ag
 \callout{Invented keys per row: 2.64 (base 1.7B) $\rightarrow$ \textbf{0.33} (ours); 30B-A3B 0.57. Missing keys: ours 1.02 vs 30B-A3B 0.82.}
 
 \vspace{5mm}
-{\body\color{ink}Test rows overlap training, only ours saw the teacher, one seed: read ours as an upper bound.\par}
+{\body\color{ink}Unlike the 100 above, these test rows can share pages with training; only ours saw the teacher; one seed: read ours as an upper bound.\par}
 \end{minipage}
 
 \vfill
