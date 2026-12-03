@@ -1,0 +1,321 @@
+% [Agent] NeurIPS 2026 main-conference poster: 140 x 90 cm landscape is the hard size limit. Build: pdflatex poster.tex (needs data/ from `uv run --script stats.py`).
+\documentclass{article}
+\usepackage[paperwidth=1400mm,paperheight=900mm,margin=0mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[default]{inter}
+\usepackage[scale=0.92]{sourcecodepro}
+% [Agent] pgfplots typesets every tick and bar label in math mode; this makes math digits use Inter instead of Computer Modern.
+\usepackage{mathastext}
+\usepackage{anyfontsize}
+\usepackage{calc,xcolor,graphicx,tikz,pgfplots,booktabs,array,qrcode,fontawesome5}
+\usetikzlibrary{calc,arrows.meta,positioning}
+\pgfplotsset{compat=1.18}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+\frenchspacing
+
+\definecolor{ink}{HTML}{15131F}
+\definecolor{muted}{HTML}{5F5A70}
+\definecolor{accent}{HTML}{6A4BDB}
+\definecolor{lav}{HTML}{C9BDF5}
+\definecolor{soft}{HTML}{F1EDFC}
+\definecolor{line}{HTML}{DDD7EE}
+\definecolor{coral}{HTML}{E0464E}
+\definecolor{g1}{HTML}{CBC7D6}
+\definecolor{g2}{HTML}{9C97AB}
+\definecolor{g3}{HTML}{5E596E}
+
+\newlength{\colw}\setlength{\colw}{311.5mm}
+\newlength{\gut}\setlength{\gut}{28mm}
+\newlength{\side}\setlength{\side}{35mm}
+
+\newcommand{\body}{\fontsize{30}{41}\selectfont}
+\newcommand{\note}{\fontsize{24}{32}\selectfont}
+\newcommand{\head}[1]{%
+  {\color{accent}\rule{36mm}{3.2mm}}\par\vspace{7mm}%
+  {\fontsize{50}{58}\selectfont\bfseries\color{ink}#1\par}\vspace{11mm}}
+\newcommand{\gap}{\par\vspace{22mm}}
+\newcommand{\hl}[1]{\textbf{\color{accent}#1}}
+\newcommand{\point}[1]{\makebox[11mm][l]{\color{accent}\textbullet}\parbox[t]{\colw-11mm}{#1}\par\vspace{7mm}}
+
+% [Agent] Stat tile: big number over a short label. Three fit one column row with \hfill between them.
+\newcommand{\stat}[2]{%
+  \begin{tikzpicture}
+    \node[fill=soft, rounded corners=5mm, minimum width=97mm, font=\body, minimum height=58mm,
+          text width=89mm, align=center, inner sep=0] {%
+      {\fontsize{62}{66}\selectfont\bfseries\color{accent}#1}\\[4mm]
+      {\fontsize{23}{28}\selectfont\color{muted}#2}};
+  \end{tikzpicture}}
+
+% [Agent] Callout: tinted box with a left accent bar for the one sentence a passer-by should leave with.
+\newcommand{\callout}[2][accent]{%
+  \begin{tikzpicture}
+    \node[fill=soft, text width=\colw-22mm, inner xsep=11mm, inner ysep=9mm, align=left, font=\body] (c)
+      {\body\color{ink}#2};
+    \fill[#1] (c.north west) rectangle ([xshift=4mm]c.south west);
+  \end{tikzpicture}}
+
+\newcommand{\qrtile}[3]{%
+  \node[anchor=north west, fill=white, rounded corners=4mm, minimum width=120mm, minimum height=145mm] (q) at (#1,-20mm) {};
+  \node[anchor=north, inner sep=0] at ([yshift=-10mm]q.north) {\qrcode[height=97mm]{#2}};
+  \node[anchor=south, inner sep=0] at ([yshift=9mm]q.south) {\fontsize{30}{34}\selectfont\bfseries\color{ink}#3};}
+
+\pgfplotsset{
+  poster/.style={
+    scale only axis, axis lines*=left, axis line style={line width=1.2pt, g2},
+    tick style={draw=none}, ymajorgrids, grid style={line width=0.8pt, line},
+    tick label style={font=\fontsize{22}{26}\selectfont, color=muted},
+    label style={font=\fontsize{24}{28}\selectfont, color=muted},
+    ymin=0, ymax=1.08, ytick={0,0.25,0.5,0.75,1},
+    yticklabel={\pgfmathparse{\tick*100}\pgfmathprintnumber[fixed,precision=0]{\pgfmathresult}\%},
+  },
+  pct/.style={
+    nodes near coords={\pgfmathprintnumber[fixed,precision=0]{\pgfplotspointmeta}},
+    point meta={\thisrow{rate}*100},
+    every node near coord/.append style={font=\fontsize{20}{24}\selectfont\bfseries, color=ink, fill=white, inner sep=1.5mm},
+  },
+}
+
+\begin{document}
+
+% ============================== HEADER ==============================
+\noindent\begin{tikzpicture}
+  \node[anchor=north west, inner sep=0] at (0,0) {\includegraphics[width=1400mm,height=185mm]{header-bg.jpg}};
+  \fill[ink, opacity=0.88] (0,0) rectangle (1400mm,-185mm);
+
+  \node[anchor=north west, inner sep=0, align=left] at (\side,-24mm) {%
+    {\fontsize{130}{134}\selectfont\bfseries\color{white}ScrapeGraphAI-100k}\\[9mm]
+    {\fontsize{52}{60}\selectfont\color{lav}A real-world dataset for schema-constrained LLM generation}\\[15mm]
+    {\fontsize{34}{42}\selectfont\color{white}William Brach\textsuperscript{1*}\quad Francesco Zuppichini\textsuperscript{2*}\quad Marco Vinciguerra\textsuperscript{2}\quad Lorenzo Padoan\textsuperscript{2}}\\[5mm]
+    {\fontsize{26}{32}\selectfont\color{lav}\textsuperscript{1}Slovak University of Technology, Bratislava\qquad \textsuperscript{2}ScrapeGraphAI\qquad \textsuperscript{*}Equal contribution}};
+
+  \node[anchor=north east, inner sep=0] at (1085mm,-26mm) {\includegraphics[width=250mm]{logo.png}};
+  \node[anchor=north east, inner sep=0, align=right] at (1085mm,-104mm) {%
+    {\fontsize{40}{48}\selectfont\bfseries\color{white}NeurIPS 2026}\\[3mm]
+    {\fontsize{28}{34}\selectfont\color{lav}Evaluations \& Datasets Track}};
+
+  \qrtile{1112mm}{https://huggingface.co/datasets/scrapegraphai/scrapegraphai-100k}{Dataset}
+  \qrtile{1245mm}{https://arxiv.org/abs/2602.15189}{Paper}
+\end{tikzpicture}
+
+\vspace{22mm}
+
+% ============================== BODY ==============================
+\noindent\hspace*{\side}%
+% ---------------- column 1 ----------------
+\begin{minipage}[t][650mm][t]{\colw}\raggedright
+\head{The missing dataset}
+\body
+Producing JSON that matches a schema powers tool use, structured extraction and knowledge-base construction. Public data for it is \textbf{small, synthetic or text-only}.
+
+\vspace{9mm}
+We release \hl{real production traffic}: what practitioners actually sent to LLMs through the open-source ScrapeGraphAI library.
+
+\vspace{14mm}
+\begin{tikzpicture}
+  \begin{scope}
+    \clip[rounded corners=5mm] (0,0) rectangle (\colw,-97mm);
+    \node[anchor=north west, inner sep=0] at (0,0) {\includegraphics[width=\colw]{hero-100k.jpg}};
+  \end{scope}
+\end{tikzpicture}
+
+\gap
+\head{Every row is a full extraction}
+\begin{tikzpicture}[
+    inp/.style={draw=line, line width=1.5pt, fill=white, rounded corners=4mm, minimum width=142mm,
+                minimum height=31mm, align=center, font=\fontsize{27}{32}\selectfont},
+    arr/.style={-{Latex[length=7mm,width=7mm]}, line width=2.4pt, accent}]
+  \node[inp, anchor=north west] (c) at (0,0) {\faFile*[regular]\enspace Markdown page};
+  \node[inp, below=5mm of c] (p) {\faCommentDots[regular]\enspace Prompt};
+  \node[inp, below=5mm of p] (s) {\faCode\enspace JSON schema};
+  \node[fill=accent, rounded corners=4mm, text width=118mm, minimum height=103mm, align=center, font=\body,
+        anchor=east, text=white] (r) at (\colw,0 |- p) {%
+    {\fontsize{30}{36}\selectfont\bfseries LLM response}\\[6mm]
+    {\fontsize{23}{29}\selectfont\color{lav}valid?\ (jsonschema-rs)\\model\,·\,latency\\5 complexity metrics}};
+  \draw[arr] (c.east) -- ([xshift=-1mm]r.west |- c.east);
+  \draw[arr] (p.east) -- ([xshift=-1mm]r.west |- p.east);
+  \draw[arr] (s.east) -- ([xshift=-1mm]r.west |- s.east);
+\end{tikzpicture}
+
+\gap
+\head{At a glance}
+\stat{93,695}{examples}\hfill\stat{25,453}{unique schemas}\hfill\stat{8,155}{root domains}\par\vspace{7mm}
+\stat{15}{named languages}\hfill\stat{96.5\%}{schema-valid}\hfill\stat{9M}{raw events}
+\end{minipage}%
+\hspace{\gut}%
+% ---------------- column 2 ----------------
+\begin{minipage}[t][650mm][t]{\colw}\raggedright
+\head{From 9M events to 93,695 rows}
+\begin{tikzpicture}[
+    stage/.style={rounded corners=4mm, align=center, inner ysep=5mm, font=\body},
+    arr/.style={-{Latex[length=6mm,width=7mm]}, line width=2.6pt, g2}]
+  \node[stage, fill=soft, text width=\colw-14mm, anchor=north] (a) at (0.5\colw,0) {%
+    {\fontsize{34}{40}\selectfont\bfseries\color{ink}$\sim$9M telemetry events}\\[2mm]
+    {\note\color{muted}ScrapeGraphAI library · Q2–Q3 2025 · opt-out}};
+  \node[stage, fill=soft, text width=\colw-54mm, below=9mm of a] (b) {%
+    {\fontsize{34}{40}\selectfont\bfseries\color{ink}Flatten + validate}\\[2mm]
+    {\note\color{muted}every response checked with jsonschema-rs}};
+  \node[stage, fill=soft, text width=\colw-94mm, below=9mm of b] (c) {%
+    {\fontsize{34}{40}\selectfont\bfseries\color{ink}Balance + dedupe}\\[2mm]
+    {\note\color{muted}$\le$5 rows per schema: 2 schemas\\alone were $\sim$5M events}};
+  \node[stage, fill=accent, text width=\colw-134mm, below=9mm of c] (d) {%
+    {\fontsize{40}{46}\selectfont\bfseries\color{white}93,695 rows}\\[2mm]
+    {\note\color{lav}Apache 2.0 on Hugging Face}};
+  \draw[arr] (a) -- (b); \draw[arr] (b) -- (c); \draw[arr] (c) -- (d);
+\end{tikzpicture}
+
+\gap
+\head{How it compares}
+{\fontsize{26}{33}\selectfont
+\setlength{\tabcolsep}{4mm}\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{\colw}{@{}l@{\extracolsep{\fill}}rlll@{}}
+\toprule
+\textbf{Dataset} & \textbf{Size} & \textbf{Lang.} & \textbf{Input} & \textbf{Output}\\
+\midrule
+C4 / FineWeb & 172B / 15T & EN & Text & --\\
+WebMainBench & 7,887 & EN & HTML & Markdown\\
+SWDE & 124k & EN & HTML & KV\\
+OpenCeres & 2M & EN & HTML & Triples\\
+CrossNER & $\sim$2.5k & EN & Text & Entities\\
+JSONSchemaBench & 10K & -- & JSON & JSON\\
+MS MARCO & 8.8M & EN & Text & Answers\\
+\midrule
+\textbf{\color{accent}ScrapeGraphAI-100k} & \textbf{\color{accent}93k} & \textbf{\color{accent}Multi} & \textbf{\color{accent}Markdown} & \textbf{\color{accent}JSON}\\
+\bottomrule
+\end{tabular*}}
+
+\vspace{9mm}
+{\note\color{muted}The first real-usage dataset with the full four-tuple (content, prompt, schema, response) at scale.}
+
+\gap
+\head{What it's for}
+\body
+\point{\textbf{Distill} small, private extractors}
+\point{\textbf{Stratify} evals by schema complexity}
+\point{\textbf{Study failures}: 3.5\% invalid rows kept}
+\point{\textbf{Induce schemas} from page content}
+\end{minipage}%
+\hspace{\gut}%
+% ---------------- column 3 ----------------
+\begin{minipage}[t][650mm][t]{\colw}\raggedright
+\head{Validity collapses as schemas grow}
+\body
+Share of the 93,695 responses that pass \texttt{jsonschema-rs}. Dashed line: corpus mean (96.5\%).
+
+\vspace{10mm}
+\begin{tikzpicture}
+  \begin{axis}[poster, width=\colw-30mm, height=130mm, ybar, bar width=17mm,
+      xlabel={Schema depth}, xtick=data, enlarge x limits=0.08, pct]
+    \addplot[fill=accent, draw=none] table[x=bin, y=rate] {data/validity_depth.dat};
+    \draw[dashed, line width=2pt, coral] (axis cs:1.4,0.9648) -- (axis cs:9.6,0.9648);
+  \end{axis}
+\end{tikzpicture}
+
+\vspace{10mm}
+\callout{\textbf{98.7\%} valid at depth 5, where 85\% of rows sit. Only \textbf{22.2\%} at depth 9, and \textbf{64.9\%} with 101--200 keys.}
+
+\gap
+\head{Frontier models feel it too}
+\body
+Key F1 on the test split (N=2,761) with native structured output, by schema complexity score.
+
+\vspace{8mm}
+\begin{tikzpicture}
+  \begin{axis}[poster, width=\colw-30mm, height=120mm, ymin=0.6, ymax=1.0,
+      ytick={0.6,0.7,0.8,0.9,1.0},
+      yticklabel={\pgfmathprintnumber[fixed,fixed zerofill,precision=1]{\tick}},
+      symbolic x coords={0-50,50-100,100-200,200-500,500-1k,1k+}, xtick=data,
+      enlarge x limits=0.05,
+      legend cell align=left, legend style={at={(0.02,0.03)}, anchor=south west, draw=none, fill=white, fill opacity=0.9,
+        font=\fontsize{22}{26}\selectfont, row sep=1mm},
+      every axis plot/.append style={line width=4pt, mark size=7pt}]
+    \addplot[color=ink, mark=*] coordinates {(0-50,0.977) (50-100,0.938) (100-200,0.919) (200-500,0.905) (500-1k,0.861) (1k+,0.650)};
+    \addplot[color=g2, mark=square*] coordinates {(0-50,0.970) (50-100,0.927) (100-200,0.904) (200-500,0.865) (500-1k,0.863) (1k+,0.726)};
+    \addplot[color=accent, mark=triangle*, mark size=9pt] coordinates {(0-50,0.937) (50-100,0.907) (100-200,0.872) (200-500,0.841) (500-1k,0.826) (1k+,0.625)};
+    \legend{GPT-5.6, Claude Sonnet 4.6, Ours (1.7B)}
+  \end{axis}
+\end{tikzpicture}
+
+\vspace{10mm}
+{\note\color{muted}Claude's native mode rejects 4.5\% of the simplest schemas and 91\% of the most complex.}
+
+\vspace{14mm}
+{\note\color{muted}Caveats: 87.4\% of responses come from GPT-4o-mini; Markdown only (raw HTML in v2.0); validity is structural, not semantic.}
+\end{minipage}%
+\hspace{\gut}%
+% ---------------- column 4 ----------------
+\begin{minipage}[t][650mm][t]{\colw}\raggedright
+\head{Case study: distill into 1.7B}
+\body
+Qwen3-1.7B, QLoRA, response-only loss, trained on GPT-5-nano targets. Scores are \textbf{agreement with the teacher} (N=2,714).
+
+\vspace{8mm}
+\begin{tikzpicture}
+  \begin{axis}[poster, width=\colw-30mm, height=120mm, ybar, bar width=15mm, ymax=1.12,
+      symbolic x coords={Schema compliant,Key F1,Overall BLEU}, xtick=data,
+      enlarge x limits=0.22,
+      legend style={at={(0.5,1.03)}, anchor=south, legend columns=4, draw=none,
+        font=\fontsize{21}{25}\selectfont, /tikz/every even column/.append style={column sep=4mm}},
+      legend image code/.code={\fill[#1] (0mm,-2.5mm) rectangle (7mm,4.5mm);}]
+    \addplot[fill=g1, draw=none] coordinates {(Schema compliant,0.7954) (Key F1,0.7343) (Overall BLEU,0.4581)};
+    \addplot[fill=g2, draw=none] coordinates {(Schema compliant,0.8301) (Key F1,0.7995) (Overall BLEU,0.5314)};
+    \addplot[fill=g3, draw=none] coordinates {(Schema compliant,0.9363) (Key F1,0.8915) (Overall BLEU,0.5935)};
+    \addplot[fill=accent, draw=none,
+      nodes near coords={\pgfmathprintnumber[fixed,precision=2]{\pgfplotspointmeta}},
+      every node near coord/.append style={font=\fontsize{21}{24}\selectfont\bfseries, color=accent}]
+      coordinates {(Schema compliant,0.9167) (Key F1,0.8866) (Overall BLEU,0.5759)};
+    \legend{Qwen3 1.7B, Qwen3 4B, 30B-A3B, Ours 1.7B}
+  \end{axis}
+\end{tikzpicture}
+
+\vspace{10mm}
+\callout{Hallucinated extra keys per row: \textbf{2.64 $\rightarrow$ 0.33}, fewer than the 30B-A3B (0.57).}
+
+\gap
+\head{Valid is not correct}
+\body
+On a 100-row \texttt{human\_eval} split, three authors checked every value against the page. The teacher is 100\% schema-valid, yet \hl{31.7\%} of its values needed fixing.
+
+\vspace{9mm}
+{\fontsize{26}{33}\selectfont
+\setlength{\tabcolsep}{4mm}\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{\colw}{@{}l@{\extracolsep{\fill}}ccc@{}}
+\toprule
+\textbf{Model} & \textbf{Compliant} & \textbf{Key F1} & \textbf{Value}\\
+\midrule
+GPT-5-nano (teacher) & 1.00 & 0.96 & 0.64\\
+GPT-5.6 & 1.00 & 0.99 & 0.60\\
+Claude Sonnet 4.6 & 0.98 & 0.94 & 0.50\\
+\textbf{\color{accent}Ours (1.7B)} & \textbf{\color{accent}0.90} & \textbf{\color{accent}0.89} & \textbf{\color{accent}0.45}\\
+\bottomrule
+\end{tabular*}}
+
+\gap
+\head{Get it}
+\begin{tikzpicture}
+  \node[fill=ink, rounded corners=4mm, text width=\colw-20mm, inner sep=10mm, align=left, font=\body] {%
+    \fontsize{22}{30}\selectfont\ttfamily\color{lav}%
+    \textcolor{g1}{from} datasets \textcolor{g1}{import} load\_dataset\\
+    ds = load\_dataset(\textcolor{white}{"scrapegraphai/scrapegraphai-100k"})};
+\end{tikzpicture}
+
+\vspace{9mm}
+{\note\color{muted}Also on the Hub: the fine-tuning split (25k train / 2.8k test / 100 human\_eval) and the \texttt{sgai-qwen3-1.7b} model.}
+\end{minipage}
+
+\vfill
+% ============================== FOOTER ==============================
+\noindent\begin{tikzpicture}
+  \fill[ink] (0,0) rectangle (1400mm,38mm);
+  \node[anchor=west, inner sep=0, text=white] at (\side,19mm) {\fontsize{25}{30}\selectfont
+    \faDatabase\enspace huggingface.co/datasets/scrapegraphai/scrapegraphai-100k\qquad
+    \faFile*\enspace arxiv.org/abs/2602.15189\qquad
+    \faGithub\enspace github.com/ScrapeGraphAI/scrapegraph-100k-paper};
+  \node[anchor=east, inner sep=0, text=lav] at (1400mm-\side,19mm) {\fontsize{25}{30}\selectfont
+    \faEnvelope[regular]\enspace francesco@scrapegraphai.com\quad william.brach@stuba.sk};
+\end{tikzpicture}
+
+\end{document}
